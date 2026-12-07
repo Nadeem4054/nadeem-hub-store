@@ -1,0 +1,85 @@
+services:
+  php:
+    image: nadeem599/magento-php:1.0
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: magento_php
+    volumes:
+      - ./src:/var/www/html
+    depends_on:
+      - db
+      - opensearch
+      - redis
+    networks:
+      - magento_net
+
+  nginx:
+    image: nginx:1.25
+    container_name: magento_nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./src:/var/www/html
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - php
+    networks:
+      - magento_net
+
+  db:
+    image: mariadb:10.6
+    container_name: magento_db
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: magento
+      MYSQL_USER: magento
+      MYSQL_PASSWORD: magento
+    command: --max_allowed_packet=64M --innodb_buffer_pool_size=512M
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - magento_net
+
+  opensearch:
+    image: opensearchproject/opensearch:2.12.0
+    container_name: magento_opensearch
+    environment:
+      - discovery.type=single-node
+      - DISABLE_SECURITY_PLUGIN=true
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+      - "OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    volumes:
+      - os_data:/usr/share/opensearch/data
+    networks:
+      - magento_net
+
+  redis:
+    image: redis:7-alpine
+    container_name: magento_redis
+    networks:
+      - magento_net
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    container_name: magento_pma
+    environment:
+      PMA_HOST: db
+    ports:
+      - "8081:80"
+    depends_on:
+      - db
+    networks:
+      - magento_net
+
+volumes:
+  db_data:
+  os_data:
+
+networks:
+  magento_net:
+    driver: bridge

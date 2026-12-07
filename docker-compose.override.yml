@@ -1,0 +1,16 @@
+services:
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        MAGENTO_URL: http://nginx
+    container_name: magento_frontend
+    environment:
+      MAGENTO_URL: http://nginx
+      NEXT_PUBLIC_STORE_NAME: Nadeem Hub
+    ports:
+      - "3000:3000"
+    depends_on:
+      - nginx
+    networks:
+      - magento_net
