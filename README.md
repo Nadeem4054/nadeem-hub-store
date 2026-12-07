@@ -1,187 +1,462 @@
-Nadeem Hub: Magento 2 + Next.js Store (Docker)
+# 🚀 Nadeem Hub – Magento 2 + Next.js E-Commerce Store
 
-A complete online store that runs on your own computer with one command.
+A modern, Docker-powered e-commerce platform built with **Magento 2, Next.js, React, and Tailwind CSS**.
 
-Magento 2.4 is the backend. It manages products, prices, stock, carts and orders.
-Next.js (React) + Tailwind CSS is the storefront customers see. It reads data from Magento through GraphQL.
-Docker Compose starts everything together: web server, PHP, database, search engine, cache and the storefront.
+Nadeem Hub combines Magento's powerful e-commerce backend with a modern, responsive Next.js storefront to deliver a seamless online shopping experience.
 
-You add products in the Magento admin panel and they appear on the storefront by themselves.
+The entire application runs locally using a single Docker Compose command.
 
-How it works
-Browser
-   |
-   v
-Storefront (Next.js)  :3000
-   |   GraphQL
-   v
-Nginx  :8080  ->  PHP-FPM (Magento)  ->  MariaDB (database)
-                                     ->  OpenSearch (search)
-                                     ->  Redis (cache, sessions)
-What is inside
-Service	Container	Image	Port
-Storefront	magento_frontend	built from frontend/	3000
-Web server	magento_nginx	nginx:1.25	8080
-Magento (PHP 8.3)	magento_php	built from Dockerfile	internal (9000)
-Database	magento_db	mariadb:10.6	internal (3306)
-Search	magento_opensearch	opensearch:2.12.0	internal (9200)
-Cache and sessions	magento_redis	redis:7-alpine	internal (6379)
-Database viewer	magento_pma	phpmyadmin:5	8081
-Project structure
-.
-├── Dockerfile                    # PHP 8.3 image with all Magento extensions
-├── docker-compose.yml            # Magento, database, search, cache, nginx, phpMyAdmin
-├── docker-compose.override.yml   # Adds the storefront (loaded automatically)
+---
+
+## 📌 Project Overview
+
+**Nadeem Hub** is a full-stack e-commerce application where Magento 2 handles the backend operations, including product management, pricing, inventory, shopping carts, and orders, while Next.js provides a fast and modern customer-facing storefront.
+
+The storefront communicates with Magento through its GraphQL API, ensuring that products and other store data are dynamically synchronized.
+
+### Key Highlights
+
+- Magento 2.4 as the e-commerce backend
+- Next.js and React-powered storefront
+- Tailwind CSS for modern UI styling
+- GraphQL integration for real-time product data
+- Docker Compose for containerized deployment
+- MariaDB for database management
+- OpenSearch for product search
+- Redis for caching and sessions
+- phpMyAdmin for database management
+
+---
+
+## 🏗️ System Architecture
+
+The application uses a multi-container Docker architecture.
+
+```text
+                 CUSTOMER
+                    |
+                    v
+          Next.js Storefront
+              Port: 3000
+                    |
+                 GraphQL
+                    |
+                    v
+              Nginx Server
+              Port: 8080
+                    |
+                    v
+              PHP-FPM
+              Magento 2
+                    |
+          +---------+---------+
+          |         |         |
+          v         v         v
+       MariaDB  OpenSearch  Redis
+       Database   Search    Cache
+```
+
+### Docker Services
+
+| Service | Container | Image / Technology | Port |
+|---|---|---|---|
+| Storefront | magento_frontend | Next.js | 3000 |
+| Web Server | magento_nginx | nginx:1.25 | 8080 |
+| Backend | magento_php | PHP 8.3 | Internal 9000 |
+| Database | magento_db | mariadb:10.6 | Internal 3306 |
+| Search | magento_opensearch | opensearch:2.12.0 | Internal 9200 |
+| Cache | magento_redis | redis:7-alpine | Internal 6379 |
+| Database Viewer | magento_pma | phpMyAdmin:5 | 8081 |
+
+---
+
+## 🛠️ Technology Stack
+
+| Category | Technology |
+|---|---|
+| Frontend | Next.js, React.js |
+| Styling | Tailwind CSS |
+| Backend | Magento 2.4 |
+| API | GraphQL |
+| Runtime | PHP 8.3 |
+| Database | MariaDB 10.6 |
+| Search Engine | OpenSearch 2.12.0 |
+| Caching | Redis 7 |
+| Web Server | Nginx 1.25 |
+| Containerization | Docker |
+| Orchestration | Docker Compose |
+| Database Management | phpMyAdmin |
+
+---
+
+## 📂 Project Structure
+
+```text
+nadeem-hub-store/
+│
+├── frontend/
+│   ├── app/                 # Application pages
+│   │   ├── home
+│   │   ├── shop
+│   │   ├── product
+│   │   └── cart
+│   │
+│   ├── components/          # Reusable UI components
+│   └── lib/
+│       └── magento.ts      # Magento GraphQL client
+│
 ├── nginx/
-│   └── default.conf              # Nginx settings for Magento
-├── frontend/                     # Next.js storefront
-│   ├── app/                      # Pages: home, shop, product, cart
-│   ├── components/               # Header, footer, product card, cart
-│   └── lib/magento.ts            # Magento GraphQL client
-└── src/                          # Magento code (you download it in Step 4)
-Requirements
-Docker and Docker Compose
-At least 8 GB of RAM (6 GB is the minimum)
-About 10 GB of free disk space
-A free Adobe Commerce Marketplace account to get access keys: https://commercemarketplace.adobe.com (My Profile, then Access Keys)
-Quick start
-1. Clone the project
-bash
-git clone https://github.com/YOUR-USERNAME/YOUR-REPO.git
-cd YOUR-REPO
+│   └── default.conf        # Nginx configuration
+│
+├── src/                    # Magento source code
+│
+├── Dockerfile              # PHP 8.3 and Magento extensions
+├── docker-compose.yml      # Main Docker services
+├── docker-compose.override.yml
+├── .gitignore
+└── README.md
+```
+
+---
+
+## ⚙️ Prerequisites
+
+Before starting, make sure you have:
+
+- Docker installed
+- Docker Compose installed
+- At least 8 GB RAM (6 GB minimum)
+- At least 10 GB free disk space
+- A free Adobe Commerce Marketplace account
+
+**Adobe Marketplace Access Keys:**  
+https://commercemarketplace.adobe.com
+
+Navigate to My Profile → Access Keys to generate your Public and Private Keys.
+
+---
+
+## 🚀 Installation & Setup
+
+Follow these steps to run Nadeem Hub on your local machine.
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/Nadeem4054/nadeem-hub-store.git
+
+cd nadeem-hub-store
+```
+
+Create the Magento source directory:
+
+```bash
 mkdir -p src
-2. Prepare your system (Linux only)
+```
 
-OpenSearch needs a higher memory limit:
+### Step 2: Configure Linux System
 
-bash
+OpenSearch requires an increased virtual memory mapping limit.
+
+Run:
+
+```bash
 sudo sysctl -w vm.max_map_count=262144
-3. Start the containers
-bash
+```
+
+### Step 3: Build and Start Docker Containers
+
+```bash
 docker compose up -d --build
+```
 
-The first build takes 5 to 10 minutes. Check that everything is running:
+The initial build may take approximately 5–10 minutes.
 
-bash
+Check the running containers:
+
+```bash
 docker compose ps
+```
 
-magento_nginx may stop at this point. This is normal, because Magento is not downloaded yet. Step 5 restarts it.
+**Note:** The Magento Nginx container may stop at this stage because Magento has not been downloaded yet. This is expected.
 
-4. Download Magento
+### Step 4: Download Magento 2
 
-Use your Marketplace keys when asked: Public Key is the username and Private Key is the password.
+Run the following command:
 
-bash
-docker compose exec php composer create-project --repository-url=https://repo.magento.com/ magento/project-community-edition .
+```bash
+docker compose exec php composer create-project \
+--repository-url=https://repo.magento.com/ \
+magento/project-community-edition .
+```
 
-This takes 10 to 20 minutes. Answer y when Composer asks to store the credentials.
+When prompted, enter your Adobe Marketplace credentials:
 
-5. Restart nginx
-bash
+- Username: Public Key
+- Password: Private Key
+
+Allow Composer to store the credentials when prompted.
+
+This process may take approximately 10–20 minutes.
+
+### Step 5: Restart Nginx
+
+After Magento has been downloaded, restart Nginx:
+
+```bash
 docker compose restart nginx
-6. Install Magento
-bash
+```
+
+### Step 6: Install Magento
+
+Execute the Magento installation command:
+
+```bash
 docker compose exec php bin/magento setup:install \
-  --base-url=http://localhost:8080/ \
-  --db-host=db --db-name=magento --db-user=magento --db-password=magento \
-  --search-engine=opensearch --opensearch-host=opensearch --opensearch-port=9200 \
-  --session-save=redis --session-save-redis-host=redis \
-  --cache-backend=redis --cache-backend-redis-server=redis \
-  --admin-firstname=Admin --admin-lastname=User --admin-email=admin@example.com \
-  --admin-user=admin --admin-password='Admin@12345' \
-  --backend-frontname=admin
+--base-url=http://localhost:8080/ \
+--db-host=db \
+--db-name=magento \
+--db-user=magento \
+--db-password=magento \
+--search-engine=opensearch \
+--opensearch-host=opensearch \
+--opensearch-port=9200 \
+--session-save=redis \
+--session-save-redis-host=redis \
+--cache-backend=redis \
+--cache-backend-redis-server=redis \
+--admin-firstname=Admin \
+--admin-lastname=User \
+--admin-email=admin@example.com \
+--admin-user=admin \
+--admin-password='Admin@12345' \
+--backend-frontname=admin
+```
 
-This takes 10 to 15 minutes. You should see [SUCCESS]: Magento installation complete.
+The installation may take approximately 10–15 minutes.
 
-7. Finish the setup
+After successful installation, you should see:
 
-Turn off two-factor login for local use, then clear the cache and build the search index:
+```text
+[SUCCESS]: Magento installation complete.
+```
 
-bash
-docker compose exec php bin/magento module:disable Magento_AdminAdobeImsTwoFactorAuth Magento_TwoFactorAuth
+### Step 7: Complete Magento Configuration
+
+Disable two-factor authentication for local development:
+
+```bash
+docker compose exec php bin/magento module:disable \
+Magento_AdminAdobeImsTwoFactorAuth Magento_TwoFactorAuth
+```
+
+Clear the Magento cache:
+
+```bash
 docker compose exec php bin/magento cache:flush
+```
+
+Rebuild the search index:
+
+```bash
 docker compose exec php bin/magento indexer:reindex
-8. Open the store
-What	URL
-Storefront	http://localhost:3000
-Magento store (default theme)	http://localhost:8080
-Magento admin	http://localhost:8080/admin
-phpMyAdmin (database)	http://localhost:8081
-Logins (local testing only)
-Where	Username	Password
-Magento admin	admin	Admin@12345
-phpMyAdmin / database	magento	magento
-Database root	root	rootpass
+```
 
-Change all of these before using the project on a real server.
+---
 
-Add your first product
-Open the admin panel and go to Catalog, Products, Add Product.
-Fill in Product Name, Price and Quantity. Keep Enable Product on and Stock Status on In Stock.
-Upload a photo under Images And Videos.
-Optional: pick or create a Category.
-Click Save.
-Open http://localhost:3000/shop. Your product is there.
+## 🌐 Access the Application
 
-If it does not appear after a few seconds, run:
+Once everything is running successfully, access the following URLs:
 
-bash
+| Application | URL |
+|---|---|
+| Nadeem Hub Storefront | http://localhost:3000 |
+| Magento Store | http://localhost:8080 |
+| Magento Admin Panel | http://localhost:8080/admin |
+| phpMyAdmin | http://localhost:8081 |
+
+### Default Login Credentials
+
+**Magento Admin**
+
+| Field | Value |
+|---|---|
+| Username | admin |
+| Password | Admin@12345 |
+
+**Database / phpMyAdmin**
+
+| Field | Value |
+|---|---|
+| Username | magento |
+| Password | magento |
+| Root Username | root |
+| Root Password | rootpass |
+
+⚠️ **Security Warning:** These credentials are intended for local development and testing only. Change all default credentials before deploying to a production environment.
+
+---
+
+## 🛍️ Adding Your First Product
+
+You can manage products directly from the Magento Admin Panel.
+
+Follow these steps:
+
+1. Open http://localhost:8080/admin
+2. Navigate to **Catalog → Products**.
+3. Click **Add Product**.
+4. Enter the product name, price, and quantity.
+5. Make sure the product is enabled.
+6. Set the stock status to In Stock.
+7. Upload a product image under Images And Videos.
+8. Optionally assign a category.
+9. Click Save.
+
+Your product will automatically become available through the storefront.
+
+Visit:
+
+http://localhost:3000/shop
+
+**If your product does not appear**, rebuild the index and clear the cache:
+
+```bash
 docker compose exec php bin/magento indexer:reindex
+
 docker compose exec php bin/magento cache:flush
+```
 
-Tip: create each product with Add Product. Do not edit an old product into a new one, because its URL key stays the same and will conflict later.
+**Tip:** Create new products using Add Product instead of editing an existing product into a new one. Existing URL keys may cause conflicts.
 
-Storefront settings
-Setting	Where	Default
-Store name	NEXT_PUBLIC_STORE_NAME in docker-compose.override.yml and the default in frontend/lib/magento.ts	Nadeem Hub
-Magento URL used by the storefront	MAGENTO_URL in docker-compose.override.yml	http://nginx
+---
 
-After changing the store name, rebuild the storefront:
+## ⚙️ Storefront Configuration
 
-bash
+The storefront supports configurable environment settings.
+
+| Setting | Location | Default |
+|---|---|---|
+| Store Name | NEXT_PUBLIC_STORE_NAME | Nadeem Hub |
+| Magento URL | MAGENTO_URL | http://nginx |
+
+Configuration is available in:
+
+`docker-compose.override.yml`
+
+The default store name is also configured in:
+
+`frontend/lib/magento.ts`
+
+After changing the store name, rebuild the frontend:
+
+```bash
 docker compose up -d --build frontend
-Useful commands
-Task	Command
-See running containers	docker compose ps
-Follow the logs of one service	docker compose logs -f frontend
-Stop everything	docker compose stop
-Start again	docker compose start
-Remove containers (data is kept)	docker compose down
-Remove containers and all data	docker compose down -v
-Open a shell inside the PHP container	docker compose exec php bash
-Clear the Magento cache	docker compose exec php bin/magento cache:flush
-Rebuild the search index	docker compose exec php bin/magento indexer:reindex
-Troubleshooting
-Problem	Fix
-localhost:8080 refuses to connect	nginx stopped. Run docker compose restart nginx
-localhost:3000 refuses to connect	Run docker compose logs frontend --tail 40 and read the error
-502 Bad Gateway	PHP is not running. Run docker compose logs php
-Composer says Authentication required or Invalid credentials	The Marketplace keys are swapped or have extra spaces
-Composer says ext-ftp is missing	Rebuild the image: docker compose up -d --build php
-OpenSearch container keeps stopping	Run sudo sysctl -w vm.max_map_count=262144, then docker compose restart opensearch
-Product is in the admin but not in the storefront	Check it is enabled, in stock and visible. Then run the reindex and cache commands
-Product shows a letter instead of a photo	Open the product, check the image Role (Base, Small, Thumbnail), then save
-The value specified in the URL Key field would generate a URL that already exists	Open Search Engine Optimization on the product and set a different URL Key
-Permission denied on the src folder	sudo chown -R 1000:1000 src
-What is done and what is next
+```
 
-Done
+---
 
-Home, shop, product and cart pages
-Category filter, search, sorting and pages
-Guest cart (add, change quantity, remove)
-Live data from Magento
+## 🐳 Useful Docker Commands
 
-Next
+Here are some commonly used commands for managing the application.
 
-Checkout and payment
-Customer login and account
-Product options (size, colour)
-Production setup (HTTPS, strong passwords, no public database ports)
-Security notes
-Never commit your Marketplace keys (auth.json) or src/app/etc/env.php.
-The passwords in this README are for local testing only.
-On a real server, do not expose ports 3306, 6379, 9200 and 8081 to the internet.
-Author
+| Task | Command |
+|---|---|
+| View running containers | `docker compose ps` |
+| View frontend logs | `docker compose logs -f frontend` |
+| Stop containers | `docker compose stop` |
+| Start containers | `docker compose start` |
+| Remove containers | `docker compose down` |
+| Remove containers and data | `docker compose down -v` |
+| Access PHP container | `docker compose exec php bash` |
+| Clear Magento cache | `docker compose exec php bin/magento cache:flush` |
+| Rebuild search index | `docker compose exec php bin/magento indexer:reindex` |
 
-Nadeem (@nadeem599 on Docker Hub)
+---
+
+## 🔧 Troubleshooting
+
+Common issues and their solutions:
+
+| Problem | Solution |
+|---|---|
+| localhost:8080 refuses to connect | Restart Nginx using `docker compose restart nginx` |
+| localhost:3000 refuses to connect | Check frontend logs using `docker compose logs frontend --tail 40` |
+| 502 Bad Gateway | Check whether the PHP container is running using `docker compose logs php` |
+| Composer authentication error | Verify that Public and Private Keys are entered correctly |
+| Composer reports ext-ftp missing | Rebuild the PHP image using `docker compose up -d --build php` |
+| OpenSearch keeps stopping | Run `sudo sysctl -w vm.max_map_count=262144` and restart OpenSearch |
+| Product not appearing in storefront | Verify product status, stock and visibility; then reindex and flush cache |
+| Product image displays incorrectly | Check Base, Small and Thumbnail image roles in Magento |
+| Duplicate URL key error | Set a different URL Key under Search Engine Optimization |
+| Permission denied on src folder | Run `sudo chown -R 1000:1000 src` |
+
+---
+
+## 📊 Project Progress
+
+### ✅ Implemented Features
+
+- [x] Docker-based application architecture
+- [x] Magento 2 backend integration
+- [x] Next.js storefront
+- [x] GraphQL integration
+- [x] Home page
+- [x] Shop page
+- [x] Product details page
+- [x] Shopping cart
+- [x] Category filtering
+- [x] Product search
+- [x] Product sorting
+- [x] Pagination
+- [x] Guest shopping cart
+- [x] Add products to cart
+- [x] Update product quantities
+- [x] Remove products from cart
+- [x] Live product data from Magento
+
+### 🚧 Planned Features
+
+- [ ] Checkout functionality
+- [ ] Payment gateway integration
+- [ ] Customer login and accounts
+- [ ] Product options (Size, Colour)
+- [ ] Production deployment
+- [ ] HTTPS configuration
+- [ ] Production security configuration
+
+---
+
+## 🔐 Security Considerations
+
+Before deploying this application to a production server:
+
+- Never commit Adobe Marketplace credentials or `auth.json`.
+- Never expose `src/app/etc/env.php`.
+- Replace all default passwords with strong credentials.
+- Configure HTTPS for secure communication.
+- Do not expose database port 3306 publicly.
+- Do not expose Redis port 6379 publicly.
+- Do not expose OpenSearch port 9200 publicly.
+- Do not expose phpMyAdmin port 8081 publicly.
+
+Always use secure environment variables and production-ready configurations.
+
+---
+
+## 👨‍💻 Author
+
+**Muhammad Nadeem**
+
+Full-Stack Web & DevOps Developer
+
+- GitHub: [@Nadeem4054](https://github.com/Nadeem4054)
+- Docker Hub: [@nadeem599](https://hub.docker.com/u/nadeem599)
+
+---
+
+## ⭐ Support
+
+If you find this project useful or interesting, consider giving it a ⭐ on GitHub.
+
+**Built with ❤️ by Muhammad Nadeem**
